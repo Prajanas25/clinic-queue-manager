@@ -1,54 +1,68 @@
-# Clinic Queue Manager
+Clinic Queue Manager
 
-Patients waiting at a clinic often don't know when their turn will come. This app lets reception issue tokens and shows a public screen with the current token and estimated waits.
+Patients waiting at a clinic often don't know when their turn will come. This app lets patients take a token online, lets reception manage the queue, and shows a public screen with the current token and estimated waits.
 
-## Features
-- Patients can take today's token online (one per phone number)
-- Receptionist login, daily token numbers, call next, done, skip and rejoin
-- Public screen with no patient names, refreshed every 5 seconds
-- Wait estimate: patients ahead × average of the last 10 consultations (10 minutes if none)
+Features
+Patients can take today's token online (one per phone number)
+Receptionist login, daily token numbers, call next, mark done, skip and rejoin
+Public screen with no patient names, refreshed every 5 seconds
+Wait estimate: patients ahead × average of the last 10 consultations (10 minutes if none)
+Rate limit on online booking (5 requests per 15 minutes per IP)
+Technologies and architecture
 
-## Stack and architecture
-MongoDB (Mongoose), Express 5, React 18 (Vite), Node.js. The React client calls the REST API through the Vite proxy.
+MongoDB (Mongoose), Express 5, React 18 (Vite) and Node.js. The React client calls the REST API through the Vite proxy.
 
-- `server/src/app.js` routes and error handling
-- `server/src/models.js` schemas and indexes
-- `server/src/logic.js` dates, estimate and validation
-- `client/src` public screen and reception screen
+server/src/app.js: routes, rate limit and error handling
+server/src/models.js: schemas and indexes
+server/src/logic.js: clinic date, wait estimate and validation
+client/src: public screen, booking form and reception screen
 
-Unique token numbers use an atomic `$inc` counter. A partial unique index allows only one active consultation.
+Token numbers come from an atomic $inc counter. A partial unique index allows only one active consultation.
 
-## Run locally
-Needs Node 20.6+ and MongoDB.
+Installation and execution
 
-    cd server && npm install && cp .env.example .env   # set JWT_SECRET
-    npm run seed && npm run dev
-    # second terminal
-    cd client && npm install && npm run dev
+Needs Node 20.6 or later (tested on Node 22) and a running MongoDB.
 
-Open http://localhost:5173. Demo login: `reception@example.com` / `demo1234` (local demo only). Seeding replaces today's queue.
+cd server
+npm install
+cp .env.example .env    # set JWT_SECRET
+npm run seed
+npm run dev
 
-## Testing
-`cd server && npm test` (the first run downloads a MongoDB binary). Covers login protection, concurrent token creation and calls, status rules and public-screen privacy.
+In a second terminal:
 
-Add your results and manual test notes here.
+cd client
+npm install
+npm run dev
 
-## Screenshots
-Add the public screen and reception screen.
+Open http://localhost:5173 (reception: http://localhost:5173/#staff). The API runs on port 5001.
 
-## Known limitations
-- Online booking has no OTP, CAPTCHA or rate limit, so fake bookings are possible
-- One doctor, one clinic, one staff role
-- Polling rather than WebSockets
-- No login rate limiting, and the token is kept in sessionStorage
-- A rejoining patient goes to the back of the queue
-- No history or reports screen
+Demo login, for local use only: reception@example.com / demo1234. Seeding replaces today's queue.
 
-## Code0 usage
-For each of 3–5 activities, record what you actually did:
+Screenshots
 
-| Activity | What Code0 did | What I verified | Outcome |
-|---|---|---|---|
+Public screen Reception
 
-## AI assistance
-The starter code was drafted with Claude, then reviewed with Code0. Update this to match what you did.
+Testing
+
+Run npm test in server/. All 4 tests pass on Node 22. The first run downloads a MongoDB binary.
+
+They cover the helper functions, login protection, concurrent token creation and calls, status rules, public-screen privacy and one online booking per phone number. The rate limit has no automated test.
+
+Known limitations
+One doctor, one clinic, one staff role
+Polling rather than WebSockets
+Online booking has no OTP or CAPTCHA
+The rate limit is per IP, so users behind a proxy may share it
+No login rate limiting, and the login token is kept in sessionStorage
+A rejoining patient goes to the back of the queue
+No history or reports screen
+npm audit reports vulnerabilities that still need review
+Code0 usage
+Activity	What Code0 did	What I verified	Outcome
+Traced online booking	Followed the flow from Book.jsx to the server	It wrongly placed issueToken in logic.js (it is in app.js) and missed the Vite proxy	Understood the flow, including both database writes
+Reviewed public routes	Flagged unlimited booking, unverified phone numbers and visible queue data	A test confirms the public response has no patient name	Chose to add rate limiting
+Planned rate limiting	Planned a limiter for the booking route and proposed edits	Rejected a duplicate dependencies key and an oversized app.js edit	Applied the change myself; existing tests pass
+AI assistance
+
+Claude drafted the starter code and features. I used Code0 to trace, review and plan changes.
