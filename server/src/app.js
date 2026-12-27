@@ -3,6 +3,7 @@ import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { User, Counter, Token } from './models.js';
 import { clinicDate, averageMinutes, validatePatient } from './logic.js';
+import { rateLimit } from 'express-rate-limit';
 
 export const app = express();
 app.use(express.json({ limit: '10kb' }));
@@ -58,9 +59,13 @@ app.post('/api/tokens', auth, async (req, res) => {
   if (error) return fail(res, 400, error);
   res.status(201).json(await issueToken(req.body, 'reception'));
 });
-
+const bookingLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 5,
+  message: { message: 'Too many booking requests. Please try again later.' }
+});
 // Public booking: returns only the new token number.
-app.post('/api/queue/book', async (req, res) => {
+app.post('/api/queue/book', bookingLimiter, async (req, res) => {
   const error = validatePatient(req.body);
   if (error) return fail(res, 400, error);
   const { phone } = req.body;
