@@ -4,7 +4,7 @@ export const clinicDate = (now = new Date(), timeZone = process.env.CLINIC_TZ ||
 export function averageMinutes(completed, fallback = 10) {
   const times = completed
     .map(t => (t.completedAt - t.calledAt) / 60000)
-    .filter(m => m > 0);
+    .filter(m => m > 1);
   return times.length ? times.reduce((a, b) => a + b, 0) / times.length : fallback;
 }
 
