@@ -68,4 +68,4 @@ Manual testing found 0-minute estimates after very short consultations. Consulta
 | Planned rate limiting | Planned a limiter for the booking route and proposed edits | Rejected a duplicate `dependencies` key and an oversized `app.js` edit | Applied the change myself; existing tests pass |
 
 ## AI assistance
-Claude drafted the starter code and features. I used Code0 to trace, review and plan changes.
+Claude drafted the starter code, features and README, and suggested the rate limiter code and wait-estimate fix, which I applied. I used Code0 to trace, review and plan changes.
